@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Send a text</title>
+<style>
+  body { font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; margin: 0;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #fff6fa; color: #222; text-align: center; }
+  main { padding: 24px; max-width: 420px; width: 100%; }
+  .emoji { font-size: 56px; }
+  h1 { font-size: 26px; margin: 8px 0 20px; }
+  a.btn { display: block; padding: 20px; border-radius: 16px; font-size: 22px; font-weight: 600;
+          text-decoration: none; margin: 12px 0; }
+  #text { background: #1a73e8; color: #fff; }
+  #call { background: #e8eaed; color: #222; font-size: 18px; padding: 14px; }
+  p.small { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="emoji">🎉</div>
+  <h1 id="title">Send a text</h1>
+  <a class="btn" id="text" href="#">💬 Text</a>
+  <a class="btn" id="call" href="#">📞 Call instead</a>
+  <p class="small" id="hint">Tap the blue button. Your messages app opens with a note ready to send.</p>
+</main>
+<script>
+(function () {
+  // Details ride in the #fragment so they never reach the web server.
+  var raw = location.hash.slice(1) || location.search.slice(1);
+  var p = new URLSearchParams(raw);
+  var digits = (p.get("to") || "").replace(/\D/g, "");
+  if (digits.length === 10) digits = "1" + digits;
+  var name = (p.get("n") || "").slice(0, 40);
+  var msg = p.get("m");
+  if (msg === null) msg = name ? "Happy birthday " + name + "! 🎉" : "";
+
+  var title = document.getElementById("title");
+  var text = document.getElementById("text");
+  var call = document.getElementById("call");
+  if (digits.length < 11) {
+    title.textContent = "This link is missing a phone number";
+    text.style.display = call.style.display = "none";
+    document.getElementById("hint").textContent = "";
+    return;
+  }
+  title.textContent = name ? "Text " + name : "Send a text";
+  text.textContent = name ? "💬 Text " + name : "💬 Text";
+
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  // iPhone wants "&body=", Android wants "?body=", "?&body=" covers anything else.
+  var sep = ios ? "&" : android ? "?" : "?&";
+  var href = "sms:+" + digits + (msg ? sep + "body=" + encodeURIComponent(msg) : "");
+  text.href = href;
+  call.href = "tel:+" + digits;
+
+  // Try to open Messages straight away; the button is the fallback if the browser blocks it.
+  setTimeout(function () { location.href = href; }, 300);
+})();
+</script>
+</body>
+</html>
