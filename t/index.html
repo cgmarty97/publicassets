@@ -59,7 +59,7 @@
   call.href = "tel:+" + digits;
 
   // Try to open Messages straight away; the button is the fallback if the browser blocks it.
-  setTimeout(function () { location.href = href; }, 300);
+  location.href = href;
 })();
 </script>
 </body>
